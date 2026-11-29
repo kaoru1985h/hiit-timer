@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HIIT タイマー</title>
+  <meta name="theme-color" content="#111418">
+  <meta name="description" content="自分用プリセットを作れる HIIT タイマー">
+
+  <!-- iPhone のホーム画面に追加したときの設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HIIT">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 1. プリセット一覧 -->
+  <main id="screen-list" class="screen">
+    <header class="bar">
+      <h1>HIIT タイマー</h1>
+    </header>
+    <ul id="preset-list" class="preset-list"></ul>
+    <button id="btn-new" class="btn btn-secondary btn-wide" type="button">＋ 新しいプリセット</button>
+    <p class="hint">スタートを押すと、音が鳴ります。マナーモードを解除し、音量を上げてください。</p>
+  </main>
+
+  <!-- 2. プリセット編集 -->
+  <main id="screen-edit" class="screen" hidden>
+    <header class="bar">
+      <button id="btn-edit-back" class="btn-link" type="button">‹ 戻る</button>
+      <h1 id="edit-title">プリセット</h1>
+    </header>
+    <form id="edit-form" autocomplete="off">
+      <label class="field field-name">
+        <span>名前</span>
+        <input id="f-name" type="text" maxlength="30" required>
+      </label>
+      <div class="grid">
+        <label class="field"><span>ウォームアップ <small>秒</small></span>
+          <input id="f-warmup" type="number" inputmode="numeric" min="0" max="3600"></label>
+        <label class="field"><span>運動 <small>秒</small></span>
+          <input id="f-work" type="number" inputmode="numeric" min="1" max="3600"></label>
+        <label class="field"><span>休憩 <small>秒</small></span>
+          <input id="f-rest" type="number" inputmode="numeric" min="0" max="3600"></label>
+        <label class="field"><span>ラウンド数 <small>1セット内の運動回数</small></span>
+          <input id="f-rounds" type="number" inputmode="numeric" min="1" max="99"></label>
+        <label class="field"><span>セット数</span>
+          <input id="f-sets" type="number" inputmode="numeric" min="1" max="99"></label>
+        <label class="field"><span>セット間の休憩 <small>秒</small></span>
+          <input id="f-setRest" type="number" inputmode="numeric" min="0" max="3600"></label>
+      </div>
+      <p id="edit-summary" class="summary"></p>
+      <button class="btn btn-primary btn-wide" type="submit">保存</button>
+      <button id="btn-delete" class="btn btn-danger btn-wide" type="button">このプリセットを削除</button>
+    </form>
+  </main>
+
+  <!-- 3. タイマー実行画面 -->
+  <main id="screen-run" class="screen run" hidden data-phase="warmup">
+    <div class="run-top">
+      <div id="run-label" class="run-label">準備</div>
+      <div id="run-progress-text" class="run-sub"></div>
+    </div>
+    <div id="run-clock" class="run-clock" aria-live="off">0</div>
+    <div class="run-bottom">
+      <div id="run-next" class="run-sub"></div>
+      <div class="progress" aria-hidden="true"><div id="run-bar" class="progress-bar"></div></div>
+      <div id="run-remaining" class="run-sub"></div>
+      <div class="run-buttons">
+        <button id="btn-pause" class="btn btn-run" type="button">一時停止</button>
+        <button id="btn-stop" class="btn btn-run btn-run-stop" type="button">終了</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="timer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
