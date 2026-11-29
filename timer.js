@@ -3,7 +3,8 @@
  * ブラウザでは window.HiitTimer、Node では module.exports として使える。
  *
  * 構造:
- *   ウォームアップ → [ セット × ( ラウンド × (運動 → 休憩) ) ] → 終了
+ *   (準備) → ウォームアップ → [ セット × ( ラウンド × (運動 → 休憩) ) ] → 終了
+ *   ・準備は実行時だけ付く短いカウントダウン（opts.prepare 秒）
  *   ・各セットの最後のラウンドの後ろは「休憩」ではなく「セット間休憩」
  *   ・最後のセットの最後のラウンドの後ろには休憩を入れない
  */
@@ -11,6 +12,7 @@
   'use strict';
 
   var TYPE = {
+    PREPARE: 'prepare',
     WARMUP: 'warmup',
     WORK: 'work',
     REST: 'rest',
@@ -36,8 +38,11 @@
     };
   }
 
-  /** 設定からフェーズ一覧を作る。start は開始からの秒数。 */
-  function buildSchedule(config) {
+  /**
+   * 設定からフェーズ一覧を作る。start は開始からの秒数。
+   * opts.prepare: 最初に付ける準備カウントダウンの秒数（省略時は付けない）
+   */
+  function buildSchedule(config, opts) {
     var c = normalizeConfig(config);
     var phases = [];
     var t = 0;
@@ -48,6 +53,7 @@
       t += dur;
     }
 
+    push(TYPE.PREPARE, toInt(opts && opts.prepare, 0, 60, 0), 0, 0);
     push(TYPE.WARMUP, c.warmup, 0, 0);
     for (var s = 1; s <= c.sets; s++) {
       for (var r = 1; r <= c.rounds; r++) {
@@ -87,7 +93,7 @@
     return { done: true, index: 0, phase: null, remaining: 0, elapsed: elapsed };
   }
 
-  var FREQ = { warmup: 523, work: 880, rest: 440, setRest: 330 };
+  var FREQ = { prepare: 660, warmup: 523, work: 880, rest: 440, setRest: 330 };
 
   /**
    * 鳴らす音の一覧。t は開始からの秒数。
@@ -99,6 +105,11 @@
   function buildBeeps(schedule) {
     var beeps = [];
     schedule.phases.forEach(function (p) {
+      if (p.type === TYPE.PREPARE) {
+        // 準備は 1 秒ごとに短い音（3・2・1）。次のフェーズの開始音が「スタート」の合図になる
+        for (var i = 0; i < p.dur; i++) beeps.push({ t: p.start + i, freq: FREQ.prepare, dur: 0.12, kind: 'count' });
+        return;
+      }
       beeps.push({ t: p.start, freq: FREQ[p.type], dur: p.type === TYPE.WORK ? 0.6 : 0.4, kind: 'start' });
       // 短いフェーズでは開始音と重なるのでカウントダウンを間引く
       for (var k = 3; k >= 1; k--) {

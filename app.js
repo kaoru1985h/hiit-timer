@@ -5,7 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var STORAGE_KEY = 'hiit.presets.v1';
-  var LABEL = { warmup: 'ウォームアップ', work: '運動', rest: '休憩', setRest: 'セット間休憩' };
+  var PREPARE_SEC = 3; // スタートを押してから最初のフェーズが始まるまで
+  var LABEL = { prepare: '準備', warmup: 'ウォームアップ', work: '運動', rest: '休憩', setRest: 'セット間休憩' };
   var FIELDS = ['warmup', 'work', 'rest', 'rounds', 'sets', 'setRest'];
 
   /* ------------------------------------------------------------------
@@ -229,7 +230,7 @@
   }
 
   function startRun(preset) {
-    var schedule = T.buildSchedule(preset);
+    var schedule = T.buildSchedule(preset, { prepare: PREPARE_SEC });
     if (!schedule.phases.length) return;
     run = {
       preset: preset,
@@ -302,7 +303,7 @@
     screen.dataset.phase = p.type;
     $('run-label').textContent = LABEL[p.type];
     $('run-clock').textContent = clock;
-    $('run-progress-text').textContent = p.type === 'warmup' ? ''
+    $('run-progress-text').textContent = (p.type === 'warmup' || p.type === 'prepare') ? ''
       : 'セット ' + p.set + '/' + c.sets + '　ラウンド ' + p.round + '/' + c.rounds;
     var next = run.schedule.phases[loc.index + 1];
     $('run-next').textContent = next ? '次: ' + LABEL[next.type] + ' ' + next.dur + '秒' : '次: 完了';

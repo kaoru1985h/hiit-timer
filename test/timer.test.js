@@ -81,3 +81,34 @@ test('formatClock / formatTotal', () => {
   assert.equal(T.formatTotal(290), '4分50秒');
   assert.equal(T.formatTotal(120), '2分');
 });
+
+test('使い方の例: 運動・休憩を 4 回 → 30 秒の休憩 → もう 4 回', () => {
+  const s = T.buildSchedule({ warmup: 0, work: 30, rest: 15, rounds: 4, sets: 2, setRest: 30 });
+  assert.deepEqual(
+    s.phases.map((p) => p.type),
+    ['work', 'rest', 'work', 'rest', 'work', 'rest', 'work', 'setRest',
+     'work', 'rest', 'work', 'rest', 'work', 'rest', 'work']
+  );
+  // 4 回目の運動のあとは「休憩 15 秒 + 30 秒」ではなく 30 秒だけ
+  assert.equal(s.phases[7].dur, 30);
+  assert.equal(s.total, 8 * 30 + 6 * 15 + 30);
+});
+
+test('準備: opts.prepare を付けたときだけ先頭に入り、全体が後ろにずれる', () => {
+  const cfg = { warmup: 0, work: 20, rest: 10, rounds: 2, sets: 1, setRest: 0 };
+  const plain = T.buildSchedule(cfg);
+  const withPrep = T.buildSchedule(cfg, { prepare: 3 });
+  assert.equal(plain.phases[0].type, 'work');
+  assert.equal(withPrep.phases[0].type, 'prepare');
+  assert.equal(withPrep.total, plain.total + 3);
+  assert.equal(withPrep.phases[1].start, 3);
+  assert.equal(T.locate(withPrep, 2.5).phase.type, 'prepare');
+  assert.equal(T.locate(withPrep, 3).phase.type, 'work');
+});
+
+test('準備: 音は 0,1,2 秒に短い 3 回、4 回目(3 秒)は運動の開始音', () => {
+  const s = T.buildSchedule({ warmup: 0, work: 20, rest: 0, rounds: 1, sets: 1, setRest: 0 }, { prepare: 3 });
+  const b = T.buildBeeps(s);
+  assert.deepEqual(b.slice(0, 4).map((x) => [x.t, x.kind]), [[0, 'count'], [1, 'count'], [2, 'count'], [3, 'start']]);
+  assert.ok(b[3].freq > b[0].freq); // 運動の開始音のほうが高い
+});

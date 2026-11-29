@@ -7,6 +7,7 @@
   --accent: #ff4d3d;
 
   /* 実行画面のフェーズ色（白文字でコントラスト比 4.5 以上を確保） */
+  --c-prepare: #455a64;
   --c-warmup: #b45309;
   --c-work: #c62828;
   --c-rest: #1565c0;
@@ -89,6 +90,7 @@ html, body {
   transition: background-color 0.2s;
   user-select: none; -webkit-user-select: none;
 }
+.run[data-phase="prepare"] { background: var(--c-prepare); }
 .run[data-phase="warmup"]  { background: var(--c-warmup); }
 .run[data-phase="work"]    { background: var(--c-work); }
 .run[data-phase="rest"]    { background: var(--c-rest); }
